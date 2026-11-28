@@ -1,4 +1,4 @@
-# PNG Squeeze — lossless screenshot recompressor (pure-JS build)
+# PNG Squeeze — lossless screenshot recompressor
 
 Entry for make.fun's "Squeeze screenshots into the smallest PNG, 27 November 2026" bounty.
 
@@ -13,13 +13,12 @@ PNG to `/output/<id>/image.png`:
 3. For each form, build candidate filtered streams (no filtering, the "pairs"
    heuristic, and brute-force per-row filter selection using dictionary deflate
    trials) and screen them with zlib level 6.
-4. Compress the winning stream with a cost-optimal deflate implemented in this
-   file (hash-chain match scan, dynamic-programming parse against Huffman bit
-   costs, length-limited Huffman codes with optional block splitting), take the
-   smaller of that and zlib level 9, and assemble the PNG
-   (IHDR/PLTE/tRNS/IDAT/IEND only).
+4. Compress the winning stream with libzopfli (WebAssembly build, embedded in
+   `zopfli-data.ts`; Apache-2.0 — see `ZOPFLI_NOTICE.md`) at an iteration count
+   scaled to the stream size, take the smaller of that and zlib level 9, and
+   assemble the PNG (IHDR/PLTE/tRNS/IDAT/IEND only).
 5. Verify the output decodes pixel-identical to the source; on any mismatch or
    error, fall back to the zlib stream, then to an exact copy of the input.
 
 Everything is a deterministic function of the input bytes: no clocks, no
-randomness, no environment reads. Only Node.js built-ins are used.
+randomness, no environment reads. Only Node.js built-ins are used at runtime.
